@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Check Skills - SkillGap</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 40px;
+        }
+        .card {
+            background: white;
+            max-width: 500px;
+            margin: 40px auto;
+            padding: 35px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        h2 { color: #1e293b; margin-top: 0; }
+        label.title { display: block; font-weight: bold; margin: 18px 0 8px; color: #334155; }
+        select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            font-size: 15px;
+        }
+        .skills-list label {
+            display: block;
+            margin: 8px 0;
+            color: #475569;
+            font-size: 15px;
+        }
+        button {
+            width: 100%;
+            margin-top: 22px;
+            padding: 12px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>Skill Check</h2>
+        <form method="POST">
+            {% csrf_token %}
+
+            <label class="title">Select Target Job Role:</label>
+            <select name="role" required>
+                <option value="Python Developer">Python Developer</option>
+                <option value="Web Developer">Web Developer</option>
+                <option value="Data Analyst">Data Analyst</option>
+            </select>
+
+            <label class="title">Select Skills You Already Know:</label>
+            <div class="skills-list">
+                <label><input type="checkbox" name="skills" value="Python"> Python</label>
+                <label><input type="checkbox" name="skills" value="HTML"> HTML</label>
+                <label><input type="checkbox" name="skills" value="CSS"> CSS</label>
+                <label><input type="checkbox" name="skills" value="Django"> Django</label>
+                <label><input type="checkbox" name="skills" value="SQL"> SQL</label>
+                <label><input type="checkbox" name="skills" value="JavaScript"> JavaScript</label>
+            </div>
+
+            <button type="submit">Check My Gap</button>
+        </form>
+        {% if result %}
+            <div style="margin-top: 20px; padding: 15px; background: #eff6ff; border-radius: 8px; border: 1px solid #bfdbfe;">
+                <h3 style="margin-top: 0; color: #1e293b;">Result for {{ result.role }}</h3>
+                <p style="margin: 8px 0 4px; font-weight: bold; color: #1e293b;">
+            Readiness Score: {{ result.score }}%
+        </p>
+        <div style="width: 100%; background: #e2e8f0; border-radius: 999px; height: 12px; margin-bottom: 14px; overflow: hidden;">
+            <div style="width: {{ result.score }}%; background: #2563eb; height: 100%;"></div>
+        </div>
+                {% if result.missing %}
+                    <p style="color: #dc2626; font-weight: bold;">Skills you need to learn:</p>
+                    <ul style="color: #334155;">
+                        {% for skill in result.missing %}
+                            <li>{{ skill.name }} — <a href="{{ skill.link }}" target="_blank" style="color: #2563eb; text-decoration: none;">Learn Free →</a></li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p style="color: #16a34a; font-weight: bold;">Awesome! You have all the required skills for this role.</p>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        <p style="text-align: center; margin-top: 15px;">
+            <a href="/" style="color: #2563eb; text-decoration: none;">← Back to Home</a>
+        </p>
+    </div>
+</body>
+</html>
